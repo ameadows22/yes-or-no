@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Do you like me?</title>
+<title>Hey Josiah, do you like me?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap" rel="stylesheet">
 <style>
@@ -35,6 +35,8 @@ body{margin:0;min-height:100vh;padding:18px 14px;display:flex;justify-content:ce
 .content{position:relative;z-index:1}
 
 h1{font-weight:400;margin:0;font-size:calc(var(--lh)*.7);line-height:var(--lh);letter-spacing:1px}
+/* drawn heart */
+.heart{display:inline-block;width:.95em;height:.86em;vertical-align:-.06em;margin:0 .04em;transform:rotate(-6deg)}
 .choices{display:flex;gap:clamp(24px,10vw,90px);margin-top:calc(var(--lh)*1.2)}
 .opt{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
 .box{display:block;width:clamp(84px,22vw,112px);height:clamp(74px,19vw,98px);border:6px solid var(--ink);
@@ -59,7 +61,11 @@ h1{font-weight:400;margin:0;font-size:calc(var(--lh)*.7);line-height:var(--lh);l
   <span class="hole" style="bottom:calc(var(--lh)*.45)"></span>
 
   <div class="content">
-    <h1>Do you like me?</h1>
+    <h1>Hey Josiah
+      <svg class="heart" viewBox="0 0 32 29" aria-label="heart" role="img">
+        <path d="M16 27 C16 27 2.5 18 2.5 9.5 C2.5 5 6 2 10 2 C13 2 15 3.5 16 6 C17 3.5 19 2 22 2 C26 2 29.5 5 29.5 9.5 C29.5 18 16 27 16 27 Z"
+              fill="#d62f3f" stroke="#1c1c1c" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>,<br>do you like me?</h1>
     <div class="choices" role="radiogroup" aria-label="Do you like me?">
       <button class="opt" role="radio" aria-checked="false" data-v="yes">
         <span class="box"><svg viewBox="0 0 100 100" fill="none" stroke="#1c1c1c" stroke-width="12" stroke-linecap="round"><path d="M14 14 L86 86 M86 14 L14 86"/></svg></span>
@@ -96,6 +102,9 @@ function loadImg(src) {
   return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 }
 
+// same heart shape as on the page
+const HEART_PATH = 'M16 27 C16 27 2.5 18 2.5 9.5 C2.5 5 6 2 10 2 C13 2 15 3.5 16 6 C17 3.5 19 2 22 2 C26 2 29.5 5 29.5 9.5 C29.5 18 16 27 16 27 Z';
+
 // ---- builds the picture that gets shared ----
 async function makePicture(answer) {
   try { await document.fonts.load('80px "Gochi Hand"'); } catch (e) {}
@@ -119,8 +128,24 @@ async function makePicture(answer) {
   const font = '"Gochi Hand","Comic Sans MS",cursive';
   x.fillStyle = '#1c1c1c'; x.strokeStyle = '#1c1c1c';
   x.lineCap = 'round'; x.lineJoin = 'round';
-  x.font = '80px ' + font;
-  x.fillText('Do you like me?', 150, 200);
+  x.font = '74px ' + font;
+  const tx = 150, ty = 130;
+  x.fillText('Hey Josiah', tx, ty);
+  const hx = tx + x.measureText('Hey Josiah ').width;   // where the heart goes
+
+  // drawn heart
+  x.save();
+  x.translate(hx, ty - 56);
+  x.scale(2.1, 2.1);
+  x.rotate(-0.1);
+  const heart = new Path2D(HEART_PATH);
+  x.fillStyle = '#d62f3f'; x.fill(heart);
+  x.lineWidth = 2.2; x.strokeStyle = '#1c1c1c'; x.lineJoin = 'round'; x.stroke(heart);
+  x.restore();
+
+  x.fillStyle = '#1c1c1c';
+  x.fillText(',', hx + 70, ty);
+  x.fillText('do you like me?', tx, 238);
 
   // boxes + labels
   x.lineWidth = 8;
