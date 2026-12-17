@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Hey Josiah, do you like me?</title>
+<title>Do you like me?</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,6 @@ body{margin:0;min-height:100vh;padding:18px 14px;display:flex;justify-content:ce
 .content{position:relative;z-index:1}
 
 h1{font-weight:400;margin:0;font-size:calc(var(--lh)*.7);line-height:var(--lh);letter-spacing:1px}
-.heart{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:.9em}
 .choices{display:flex;gap:clamp(24px,10vw,90px);margin-top:calc(var(--lh)*1.2)}
 .opt{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
 .box{display:block;width:clamp(84px,22vw,112px);height:clamp(74px,19vw,98px);border:6px solid var(--ink);
@@ -60,7 +59,7 @@ h1{font-weight:400;margin:0;font-size:calc(var(--lh)*.7);line-height:var(--lh);l
   <span class="hole" style="bottom:calc(var(--lh)*.45)"></span>
 
   <div class="content">
-    <h1>Hey Josiah <span class="heart">❤️</span>,<br>do you like me?</h1>
+    <h1>Do you like me?</h1>
     <div class="choices" role="radiogroup" aria-label="Do you like me?">
       <button class="opt" role="radio" aria-checked="false" data-v="yes">
         <span class="box"><svg viewBox="0 0 100 100" fill="none" stroke="#1c1c1c" stroke-width="12" stroke-linecap="round"><path d="M14 14 L86 86 M86 14 L14 86"/></svg></span>
@@ -120,9 +119,8 @@ async function makePicture(answer) {
   const font = '"Gochi Hand","Comic Sans MS",cursive';
   x.fillStyle = '#1c1c1c'; x.strokeStyle = '#1c1c1c';
   x.lineCap = 'round'; x.lineJoin = 'round';
-  x.font = '74px ' + font;
-  x.fillText('Hey Josiah \u2764\uFE0F,', 150, 130);
-  x.fillText('do you like me?', 150, 238);
+  x.font = '80px ' + font;
+  x.fillText('Do you like me?', 150, 200);
 
   // boxes + labels
   x.lineWidth = 8;
