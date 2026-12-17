@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hey Josiah, do you like me?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#ecd6f1;--rule:#6f93b0;--margin:#d37a7a;--ink:#1c1c1c;--hole:#545454;
+  --lh:clamp(54px,12vw,76px);--crumple:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:18px 14px;display:flex;justify-content:center;
+  background:radial-gradient(ellipse at 50% 30%,#5a4864,#2f2536);
+  font-family:'Gochi Hand','Comic Sans MS',cursive;color:var(--ink)}
+
+/* the sheet of paper */
+.page{position:relative;width:100%;max-width:560px;min-height:calc(100vh - 36px);
+  padding:calc(var(--lh)*1.35) 24px 48px 84px;
+  background-color:var(--paper);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh) - 12px),
+    var(--rule) calc(var(--lh) - 12px),var(--rule) var(--lh));
+  background-position:0 calc(var(--lh)*.35);
+  border:4px solid #b996c4;border-radius:4px 7px 5px 8px;
+  box-shadow:inset 0 0 50px rgba(90,40,100,.38), inset 0 0 0 2px rgba(255,255,255,.35),
+    0 18px 40px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.4);
+  transform:rotate(-.6deg);overflow:hidden}
+/* margin line */
+.page::before{content:"";position:absolute;left:56px;top:0;bottom:0;width:9px;background:var(--margin);
+  box-shadow:1px 0 2px rgba(0,0,0,.2)}
+/* crumple + creases (multiplied over everything) */
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;
+  background:var(--crumple) center/100% 100% no-repeat}
+.hole{position:absolute;left:12px;width:36px;height:36px;border-radius:50%;background:var(--hole);
+  box-shadow:inset 0 3px 5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.4)}
+.content{position:relative;z-index:1}
+
+h1{font-weight:400;margin:0;font-size:calc(var(--lh)*.7);line-height:var(--lh);letter-spacing:1px}
+.heart{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:.9em}
+.choices{display:flex;gap:clamp(24px,10vw,90px);margin-top:calc(var(--lh)*1.2)}
+.opt{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+.box{display:block;width:clamp(84px,22vw,112px);height:clamp(74px,19vw,98px);border:6px solid var(--ink);
+  border-radius:6px 3px 8px 4px;position:relative;transition:transform .12s}
+.opt:nth-child(2) .box{border-radius:3px 8px 4px 6px;transform:rotate(1deg)}
+.opt:hover .box,.opt:focus-visible .box{transform:rotate(-2deg) scale(1.05)}
+.opt:focus-visible{outline:3px dashed var(--ink);outline-offset:8px}
+.box svg{position:absolute;inset:8%;width:84%;height:84%;opacity:0;transition:opacity .15s}
+.opt[aria-checked="true"] svg{opacity:1}
+.lbl{display:block;font-size:clamp(36px,8vw,52px);margin-top:10px}
+.send{margin-top:calc(var(--lh)*.8);font:inherit;font-size:clamp(34px,7vw,48px);background:var(--ink);color:var(--paper);
+  border:0;padding:6px 30px 10px;border-radius:10px 4px 12px 6px;cursor:pointer;transform:rotate(-1deg)}
+.send:disabled{opacity:.35;cursor:not-allowed}
+.msg{margin-top:20px;font-size:clamp(26px,5.5vw,36px);line-height:1.2}
+.msg a{color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="page">
+  <span class="hole" style="top:calc(var(--lh)*.45)"></span>
+  <span class="hole" style="top:50%"></span>
+  <span class="hole" style="bottom:calc(var(--lh)*.45)"></span>
+
+  <div class="content">
+    <h1>Hey Josiah <span class="heart">❤️</span>,<br>do you like me?</h1>
+    <div class="choices" role="radiogroup" aria-label="Do you like me?">
+      <button class="opt" role="radio" aria-checked="false" data-v="yes">
+        <span class="box"><svg viewBox="0 0 100 100" fill="none" stroke="#1c1c1c" stroke-width="12" stroke-linecap="round"><path d="M14 14 L86 86 M86 14 L14 86"/></svg></span>
+        <span class="lbl">yes</span>
+      </button>
+      <button class="opt" role="radio" aria-checked="false" data-v="no">
+        <span class="box"><svg viewBox="0 0 100 100" fill="none" stroke="#1c1c1c" stroke-width="12" stroke-linecap="round"><path d="M14 14 L86 86 M86 14 L14 86"/></svg></span>
+        <span class="lbl">no</span>
+      </button>
+    </div>
+    <button class="send" id="send" disabled>send</button>
+    <div class="msg" id="msg"></div>
+  </div>
+</main>
+
+<script>
+let choice = null, file = null, fileUrl = null;
+const opts = document.querySelectorAll('.opt');
+const send = document.getElementById('send');
+const msg  = document.getElementById('msg');
+
+// ---- crumpled paper texture (lit noise = creases and wrinkles) ----
+const CRUMPLE_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" preserveAspectRatio="none">' +
+  '<filter id="f" x="0" y="0" width="100%" height="100%">' +
+  '<feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="5" seed="11" result="n"/>' +
+  '<feDiffuseLighting in="n" lighting-color="#ffffff" surfaceScale="5" diffuseConstant="1.35">' +
+  '<feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting></filter>' +
+  '<rect width="600" height="900" filter="url(#f)"/></svg>';
+const CRUMPLE_URI = 'data:image/svg+xml,' + encodeURIComponent(CRUMPLE_SVG);
+document.documentElement.style.setProperty('--crumple', 'url("' + CRUMPLE_URI + '")');
+
+function loadImg(src) {
+  return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+}
+
+// ---- builds the picture that gets shared ----
+async function makePicture(answer) {
+  try { await document.fonts.load('80px "Gochi Hand"'); } catch (e) {}
+  const S = 1.5, W = 682, H = 854;
+  const c = document.createElement('canvas');
+  c.width = W * S; c.height = H * S;
+  const x = c.getContext('2d');
+  x.scale(S, S);
+
+  // paper + ruled lines + margin + holes
+  x.fillStyle = '#ecd6f1'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#6f93b0';
+  [142, 247, 355, 462, 570, 677, 775].forEach(y => x.fillRect(0, y - 9, W, 19));
+  x.fillStyle = '#d37a7a'; x.fillRect(76, 0, 13, H);
+  [78, 426, 774].forEach(y => {
+    x.fillStyle = '#545454'; x.beginPath(); x.arc(38, y, 21, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.arc(38, y - 3, 18, 0, Math.PI * 2); x.fill();
+  });
+
+  // text
+  const font = '"Gochi Hand","Comic Sans MS",cursive';
+  x.fillStyle = '#1c1c1c'; x.strokeStyle = '#1c1c1c';
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  x.font = '74px ' + font;
+  x.fillText('Hey Josiah \u2764\uFE0F,', 150, 130);
+  x.fillText('do you like me?', 150, 238);
+
+  // boxes + labels
+  x.lineWidth = 8;
+  x.strokeRect(162, 566, 126, 102);
+  x.strokeRect(444, 568, 134, 108);
+  x.font = '62px ' + font;
+  x.fillText('yes', 165, 745); x.fillText('NO', 452, 745);
+
+  // X in chosen box
+  const b = answer === 'yes' ? [162, 566, 126, 102] : [444, 568, 134, 108];
+  x.lineWidth = 11;
+  x.beginPath();
+  x.moveTo(b[0] + 16, b[1] + 14); x.lineTo(b[0] + b[2] - 14, b[1] + b[3] - 14);
+  x.moveTo(b[0] + b[2] - 14, b[1] + 14); x.lineTo(b[0] + 16, b[1] + b[3] - 14);
+  x.stroke();
+
+  // crumple creases (multiply)
+  const tex = await loadImg(CRUMPLE_URI);
+  if (tex) {
+    x.save(); x.globalCompositeOperation = 'multiply'; x.drawImage(tex, 0, 0, W, H); x.restore();
+  }
+
+  // darkened edges + border
+  const g = x.createRadialGradient(W / 2, H / 2, H * 0.32, W / 2, H / 2, H * 0.75);
+  g.addColorStop(0, 'rgba(90,40,100,0)'); g.addColorStop(1, 'rgba(90,40,100,.4)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#b996c4'; x.lineWidth = 10; x.strokeRect(5, 5, W - 10, H - 10);
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2; x.strokeRect(11, 11, W - 22, H - 22);
+
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  return new File([blob], 'my-answer.png', { type: 'image/png' });
+}
+
+opts.forEach(o => o.addEventListener('click', async () => {
+  choice = o.dataset.v;
+  opts.forEach(el => el.setAttribute('aria-checked', el === o ? 'true' : 'false'));
+  msg.textContent = '';
+  send.disabled = true;
+  file = await makePicture(choice);
+  if (fileUrl) URL.revokeObjectURL(fileUrl);
+  fileUrl = URL.createObjectURL(file);
+  send.disabled = false;
+}));
+
+send.addEventListener('click', async () => {
+  if (!file) return;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      msg.textContent = 'Sent! 💌';
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+  msg.innerHTML = 'Your answer picture is ready: <a href="' + fileUrl + '" download="my-answer.png">save it here</a> and send it to me!';
+});
+</script>
+</body>
+</html>
